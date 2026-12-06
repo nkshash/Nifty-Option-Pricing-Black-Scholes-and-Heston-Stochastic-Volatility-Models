@@ -212,3 +212,50 @@ summary = (
 print(summary.to_string(index=False))
 valuation.to_csv("bs_validation_option_valuation_updated.csv", index=False)
 summary.to_csv("bs_validation_option_error_summary_updated.csv", index=False)
+print(summary.to_string(index=False))
+valuation.to_csv("bs_validation_option_valuation_updated.csv", index=False)
+summary.to_csv("bs_validation_option_error_summary_updated_methodb.csv", index=False)
+
+df1 = pd.read_csv("validation_option_error_summary_updated.csv")
+df2 = pd.read_csv("bs_validation_option_error_summary_updated_methodb.csv")
+
+df1.columns = [c.lower() for c in df1.columns]
+df2.columns = [c.lower() for c in df2.columns]
+
+metrics = ["mae", "rmse", "bias"]
+option_types = ["CE", "PE"]
+
+for metric in metrics:
+    for opt_type in option_types:
+        plt.figure(figsize=(8, 4))
+
+        d1 = df1[df1["option_type"] == opt_type]
+        d2 = df2[df2["option_type"] == opt_type]
+
+        plt.plot(
+            d1["valuation_date"],
+            d1[metric],
+            marker="o",
+            linewidth=2,
+            label="Heston Model"
+        )
+
+        plt.plot(
+            d2["valuation_date"],
+            d2[metric],
+            marker="s",
+            linewidth=2,
+            linestyle="--",
+            label="Black-Scholes"
+        )
+
+        plt.title(f"{metric.upper()} - {opt_type}")
+        plt.xlabel("Valuation Date")
+        plt.ylabel(metric.upper())
+        plt.grid(True, alpha=0.3)
+        plt.legend()
+        plt.xticks(rotation=45)
+        plt.tight_layout()
+        filename = f"Method_b_{metric}_{opt_type}.png"
+        plt.savefig(filename, dpi=300, bbox_inches="tight")
+        plt.close()
