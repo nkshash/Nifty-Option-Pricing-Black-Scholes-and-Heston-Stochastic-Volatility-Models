@@ -988,6 +988,55 @@ RMSE also measures error size, but gives bigger errors more weight, so it's more
 | ![](./results/rmse_CE.png) | ![](./results/rmse_PE.png) |
 
 The story is the same as for MAE: Heston has the lower RMSE on four of the five call dates and all five put dates.
+## Validation Error Comparison between Heston and Black–Scholes (Method B)
+
+Method A sets the dividend yield from NSE's published NIFTY 50 dividend-yield series and backs out the risk-free rate as the futures-implied drift plus that yield, whereas Method B takes the risk-free rate from the 3-month T-bill and treats the gap between it and the futures-implied drift as an implied carry yield, so no NSE dividend data is used. The validation summaries cover 3,178 option quotes across five valuation dates. Bias is model price minus market price, so negative values mean underpricing. MAE and RMSE are in option-price points, and lower is better.
+
+### Heston Model
+
+| **Option Type** | **Quotes** | **MAE (pts)** | **RMSE (pts)** | **Bias (pts)** |
+| --------------- | ---------- | ------------- | -------------- | -------------- |
+| Calls (CE)      | 1,441      | 14.71         | 19.67          | -4.75          |
+| Puts (PE)       | 1,737      | 9.29          | 14.05          | -5.79          |
+| **All Options** | **3,178**  | **11.75**     | **16.83**      | **-5.32**      |
+
+### Black–Scholes Model
+
+| **Option Type** | **Quotes** | **MAE (pts)** | **RMSE (pts)** | **Bias (pts)** |
+| --------------- | ---------- | ------------- | -------------- | -------------- |
+| Calls (CE)      | 1,441      | 20.98         | 27.81          | -17.73         |
+| Puts (PE)       | 1,737      | 23.79         | 31.51          | -23.26         |
+| **All Options** | **3,178**  | **22.52**     | **29.89**      | **-20.75**     |
+
+Heston comes out ahead overall: its MAE is about 48% lower and its RMSE about 44% lower than Black–Scholes. It is also ahead for both calls and puts, and its bias is much closer to zero. Both models underprice on average, but Black–Scholes does so by roughly four times as much.
+
+If you'd like the day-by-day numbers, check [the Heston validation summary](./results/validation_option_error_summary_updated.csv) and [the Black–Scholes validation summary](./results/bs_validation_option_error_summary_updated_methodb.csv). Each one reports quote counts, mean market and model prices, MAE, RMSE, and bias by valuation date and option type.
+
+### Bias
+Bias shows which way the average pricing error leans. Below zero means underpricing, and above zero means overpricing.
+| CE | PE |
+|----|----|
+| ![](./results/Method_b_bias_CE.png) | ![](./results/Method_b_bias_PE.png) |
+
+Black–Scholes bias is negative on every date for both calls and puts. Heston's bias is closer to zero on all five put dates and on four of five call dates. The exception is calls on November 20, where Heston overprices by about 10 points and Black–Scholes is closer (−3.1).
+
+### Mean Absolute Error (MAE)
+MAE is the average absolute gap between model and market prices. It shows the typical size of an error, whether the model is over or under.
+| CE | PE |
+|----|----|
+| ![](./results/Method_b_mae_CE.png) | ![](./results/Method_b_mae_PE.png) |
+
+Heston has the lower MAE on four of the five call dates (all except November 20) and on all five put dates.
+
+### Root Mean Squared Error (RMSE)
+RMSE also measures error size, but gives bigger errors more weight, so it's more sensitive to large misses than MAE.
+| CE | PE |
+|----|----|
+| ![](./results/Method_b_rmse_CE.png) | ![](./results/Method_b_rmse_PE.png) |
+
+Heston has the lower RMSE on three of the five call dates (November 23, 25 and 26) and on all five put dates. On November 20 Black–Scholes is lower, and on November 27 the two are essentially tied (16.36 vs 16.31).
+
+
 
 ## References
 
